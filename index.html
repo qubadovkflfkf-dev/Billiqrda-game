@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bilyard 8-Top</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    body {
+      background: radial-gradient(circle at top, #1e293b, #020617);
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 10px;
+    }
+    .hud {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .stats { display: flex; gap: 16px; }
+    .score { color: #4ade80; }
+    .shots { color: #38bdf8; }
+    .msg { color: #facc15; }
+    button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { background: #1d4ed8; }
+    .table-wrap {
+      width: 100%;
+      max-width: 900px;
+      aspect-ratio: 2 / 1;
+      position: relative;
+      border-radius: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      touch-action: none;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 16px;
+      cursor: crosshair;
+    }
+    .hint {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #94a3b8;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="hud">
+    <div class="stats">
+      <span class="score" id="scoreText">Salınan: 0 / 15</span>
+      <span class="shots" id="shotsText">Zərbə: 0</span>
+    </div>
+    <div class="msg" id="statusText">Ağ topu geriyə çəkib burax!</div>
+    <button id="resetBtn">Yenidən Başla</button>
+  </div>
+
+  <div class="table-wrap">
+    <canvas id="pool" width="900" height="450"></canvas>
+  </div>
+  <div class="hint">İdarəetmə: Ağ topun üstündən (və ya yaxınından) mausu/barmağını geriyə çək, nişan al və burax.</div>
+
+  <script>
+    const canvas = document.getElementById("pool");
+    const ctx = canvas.getContext("2d");
+    const scoreText = document.getElementById("scoreText");
+    const shotsText = document.getElementById("shotsText");
+    const statusText = document.getElementById("statusText");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const W = canvas.width;
+    const H = canvas.height;
+    const BORDER = 36;
+    const BALL_R = 11.5;
+    const POCKET_R = 23;
+    const FRICTION = 0.986;
